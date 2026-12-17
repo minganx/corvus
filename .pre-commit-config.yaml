@@ -1,0 +1,52 @@
+# 复制到项目根目录后，将 rev 替换为 ai-dev-kit 已推送的完整 Commit SHA。
+# Python、Prettier 等可选 Hook 片段见 new_project/python/ 与 new_project/markdown-prettier/。
+repos:
+  - repo: https://github.com/minganx/ai-dev-kit
+    rev: e2cb029e2cd3094e66922c05a5ab89440eafd6ae
+    hooks:
+      - id: check-commit-message
+        # 公司或协作项目如需保留指定署名，按需取消注释并配置白名单：
+        # args:
+        #   - --allow-coauthor-domain=company.com
+        #   - --allow-coauthor-email=alice@example.com
+
+  - repo: local
+    hooks:
+      - id: ruff
+        name: Ruff
+        entry: uv run ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types_or: [python, pyi]
+
+      - id: ruff-format
+        name: Ruff Format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+
+      - id: pyright
+        name: Pyright
+        entry: uv run pyright
+        language: system
+        pass_filenames: false
+        files: ^(src/|tests/|pyproject\.toml$|pyrightconfig\.json$)
+
+      - id: bandit
+        name: Bandit
+        entry: uv run bandit -c pyproject.toml -r src
+        language: system
+        pass_filenames: false
+        files: ^(src/|pyproject\.toml$)
+
+      - id: deptry
+        name: deptry
+        entry: uv run deptry .
+        language: system
+        pass_filenames: false
+        files: ^(src/|scripts/|migrations/|pyproject\.toml$|uv\.lock$)
+
+      - id: commitizen
+        name: Commitizen
+        entry: uv run cz check --commit-msg-file
+        language: system
+        stages: [commit-msg]
